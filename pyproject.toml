@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "power-forecast"
+version = "1.0.0"
+description = "MVP системы планирования электропотребления на основе прогнозирования входного и выходного давления КС"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Хисматов Егор (ИПО-3)" }]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "lightgbm>=4.5",
+    "torch>=2.4",
+    "openpyxl>=3.1",
+    "joblib>=1.4",
+    "pydantic>=2.8",
+    "pyarrow>=17.0",
+    "streamlit>=1.39",
+    "plotly>=5.24",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "ruff>=0.7",
+    "mypy>=1.11",
+    "pre-commit>=4.0",
+    "pandas-stubs>=2.2",
+]
+
+[project.scripts]
+power-forecast-train = "power_forecast.pipeline.train:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/power_forecast"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "PT", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+mypy_path = ["src"]
+packages = ["power_forecast"]
+
+[[tool.mypy.overrides]]
+module = ["lightgbm.*", "sklearn.*", "plotly.*", "joblib.*", "openpyxl.*", "streamlit.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["src"]
