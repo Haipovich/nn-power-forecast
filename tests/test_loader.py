@@ -1,5 +1,3 @@
-"""Тесты загрузки данных и приведения к почасовой сетке."""
-
 from __future__ import annotations
 
 from pathlib import Path

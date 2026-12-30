@@ -1,5 +1,3 @@
-"""Загрузка и приведение сырых данных КС, ГРС, погоды и планов к почасовой сетке."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -28,7 +26,6 @@ KS_NUMERIC_COLS: tuple[str, ...] = (
 
 
 def _to_float32_series(series: pd.Series[Any]) -> pd.Series[float]:
-    """Преобразует строковый столбец с десятичной запятой и 'NULL' в float32."""
     cleaned = (
         series.astype("string")
         .str.strip()
@@ -40,7 +37,6 @@ def _to_float32_series(series: pd.Series[Any]) -> pd.Series[float]:
 
 
 def _clean_hourly_index(df: pd.DataFrame, dt_col: str = "DateTime") -> pd.DataFrame:
-    """Парсит даты, удаляет дубликаты и приводит DataFrame к часовому индексу."""
     out = df.copy()
     out[dt_col] = pd.to_datetime(out[dt_col], errors="coerce")
     out = out.dropna(subset=[dt_col]).sort_values(dt_col)
@@ -50,7 +46,6 @@ def _clean_hourly_index(df: pd.DataFrame, dt_col: str = "DateTime") -> pd.DataFr
 
 
 def load_ks_series(raw_dir: Path, station: str) -> pd.DataFrame:
-    """Читает телеметрию КС и переводит на непрерывную почасовую сетку."""
     csv_path = raw_dir / f"{station}P_in_out.csv"
     df = pd.read_csv(csv_path, sep=";", na_values=["NULL", "null", ""])
     df = _clean_hourly_index(df, dt_col="DateTime")
@@ -81,7 +76,6 @@ def load_grs_features(
     top_k: int = 10,
     max_missing_ratio: float = 0.30,
 ) -> pd.DataFrame:
-    """Отбирает top-K признаков ГРС по корреляции с P_in/P_out строго на train."""
     grs_dir = raw_dir / "ГРС"
     if top_k <= 0 or not grs_dir.exists():
         empty_grs: pd.DataFrame = pd.DataFrame(index=hourly_index)
@@ -136,7 +130,6 @@ def load_grs_features(
 
 
 def _find_weather_files(weather_dir: Path, max_stations: int) -> list[Path]:
-    """Подбирает приоритетные метеостанции из папки weather/."""
     all_files = sorted(weather_dir.glob("*.xlsx"))
     if not all_files or max_stations <= 0:
         return []
@@ -163,7 +156,6 @@ def load_weather_features(
     hourly_index: pd.DatetimeIndex,
     max_stations: int = 8,
 ) -> pd.DataFrame:
-    """Загружает температуру (T) и атмосферное давление (Po) с метеостанций."""
     weather_dir = raw_dir / "weather"
     if max_stations <= 0 or not weather_dir.exists():
         empty_wx: pd.DataFrame = pd.DataFrame(index=hourly_index)
@@ -204,7 +196,6 @@ def load_autoplan_pressure(
     raw_dir: Path,
     ks_dfs: dict[str, pd.DataFrame],
 ) -> tuple[dict[str, pd.DataFrame], dict[str, int | None]]:
-    """Сопоставляет коды Object из Автоплан давление/ с КС по минимальному MAE."""
     ap_dir = raw_dir / "Автоплан давление"
     p_in_path = ap_dir / "P_in_Plan_Fact.csv"
     p_out_path = ap_dir / "P_out_Plan_Fact.csv"
@@ -289,7 +280,6 @@ def build_station_dataset(
     station: str,
     use_cache: bool = True,
 ) -> pd.DataFrame:
-    """Собирает и кэширует полную почасовую витрину признаков для станции."""
     cache_path = config.cache_dir / f"{station}.parquet"
     if use_cache and cache_path.exists():
         cached: pd.DataFrame = pd.read_parquet(cache_path)

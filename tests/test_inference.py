@@ -1,5 +1,3 @@
-"""Тесты сервисного слоя инференса и сводных таблиц для Streamlit."""
-
 from __future__ import annotations
 
 import pandas as pd

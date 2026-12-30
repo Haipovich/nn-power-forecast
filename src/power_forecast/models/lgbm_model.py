@@ -1,5 +1,3 @@
-"""Обёртка над LightGBM для прогнозирования дельт P_in и P_out."""
-
 from __future__ import annotations
 
 import time
@@ -19,8 +17,6 @@ FloatArray = npt.NDArray[np.float32]
 
 @dataclass(frozen=True)
 class LGBMTrainInfo:
-    """Метаданные обучения LightGBM для отчёта."""
-
     params: dict[str, Any]
     best_iter_pin: int
     best_iter_pout: int
@@ -31,8 +27,6 @@ class LGBMTrainInfo:
 
 
 class LGBMForecaster:
-    """Пара моделей LightGBM (для P_in и P_out), прогнозирующих дельты давления."""
-
     def __init__(self, params: dict[str, Any] | None = None, random_seed: int = 42) -> None:
         base_params: dict[str, Any] = {
             "n_estimators": 1200,
@@ -56,7 +50,6 @@ class LGBMForecaster:
         self.train_info: LGBMTrainInfo | None = None
 
     def fit(self, train: TabularSplit, val: TabularSplit) -> LGBMTrainInfo:
-        """Обучает обе модели с ранней остановкой по валидационному MAE."""
         start = time.perf_counter()
         self.feature_names = list(train.x.columns)
 
@@ -107,7 +100,6 @@ class LGBMForecaster:
         return info
 
     def predict_2d(self, split: TabularSplit, horizon: int) -> tuple[FloatArray, FloatArray]:
-        """Возвращает прогнозы (P_in, P_out) формы ``(n_origins, horizon)``."""
         pred_pin_delta = np.asarray(self.model_pin.predict(split.x), dtype=np.float32)
         pred_pout_delta = np.asarray(self.model_pout.predict(split.x), dtype=np.float32)
         pred_pin = (split.last_pin + pred_pin_delta).reshape(-1, horizon)
@@ -115,7 +107,6 @@ class LGBMForecaster:
         return pred_pin, pred_pout
 
     def save(self, path: Path) -> None:
-        """Сохраняет пару моделей и метаданные на диск."""
         path.parent.mkdir(parents=True, exist_ok=True)
         joblib.dump(
             {
@@ -130,7 +121,6 @@ class LGBMForecaster:
 
     @classmethod
     def load(cls, path: Path) -> LGBMForecaster:
-        """Загружает сохранённую модель LightGBM с диска."""
         payload = joblib.load(path)
         inst = cls(params=payload["params"])
         inst.model_pin = payload["model_pin"]

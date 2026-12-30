@@ -1,5 +1,3 @@
-"""Общие синтетические фикстуры для автономного запуска тестов (без data/raw/)."""
-
 from __future__ import annotations
 
 import numpy as np
@@ -11,7 +9,6 @@ from power_forecast.config import ModelConfig, SplitConfig
 
 @pytest.fixture
 def synthetic_station_df() -> pd.DataFrame:
-    """Генерирует 400 часов реалистичной синтетической телеметрии КС."""
     rng = np.random.default_rng(42)
     index = pd.date_range("2023-10-20 00:00:00", periods=400, freq="h")
     t = np.arange(400, dtype=np.float32)
@@ -31,7 +28,6 @@ def synthetic_station_df() -> pd.DataFrame:
 
 @pytest.fixture
 def compact_model_cfg() -> ModelConfig:
-    """Ускоренная конфигурация окна и обучения для юнит-тестов."""
     return ModelConfig(
         horizon=6,
         seq_len=24,
@@ -48,7 +44,6 @@ def compact_model_cfg() -> ModelConfig:
 
 @pytest.fixture
 def compact_split_cfg() -> SplitConfig:
-    """Короткий хронологический split, попадающий в 400-часовой синтетический ряд."""
     return SplitConfig(
         train_end="2023-10-30 23:00:00",
         val_start="2023-10-31 00:00:00",

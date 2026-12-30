@@ -1,5 +1,3 @@
-"""Тесты расчёта метрик качества и доверительных интервалов."""
-
 from __future__ import annotations
 
 import numpy as np

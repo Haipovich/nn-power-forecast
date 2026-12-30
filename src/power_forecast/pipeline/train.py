@@ -1,5 +1,3 @@
-"""Пайплайн обучения, перебора гиперпараметров и сохранения артефактов."""
-
 from __future__ import annotations
 
 import importlib.metadata
@@ -31,7 +29,6 @@ from power_forecast.models.rnn_model import GRUForecaster
 
 
 def _get_versions() -> list[dict[str, str]]:
-    """Собирает фактические версии библиотек пайплайна для отчёта."""
     libs = [
         ("Python", "runtime", platform.python_version()),
         ("Табличные данные", "pandas", ""),
@@ -60,7 +57,6 @@ def _get_versions() -> list[dict[str, str]]:
 
 
 def _hardware_info() -> dict[str, Any]:
-    """Фиксирует сведения о вычислительном оборудовании."""
     gpu_name: str | None = None
     if torch.cuda.is_available():
         gpu_name = torch.cuda.get_device_name(0)
@@ -90,7 +86,6 @@ def _build_plan_arrays(
     origins: pd.DatetimeIndex,
     horizon: int,
 ) -> tuple[np.ndarray, np.ndarray] | None:
-    """Формирует 2D-массивы исторического плана P_Plan для тех же суток и горизонтов."""
     if plan_df.empty:
         return None
     p_in_rows: list[np.ndarray] = []
@@ -111,7 +106,6 @@ def _train_lgbm_with_tuning(
     horizon: int,
     seed: int,
 ) -> tuple[LGBMForecaster, list[dict[str, Any]]]:
-    """Перебирает компактную сетку гиперпараметров LightGBM по валидационному MAPE."""
     grid: list[dict[str, Any]] = [
         {"learning_rate": 0.03, "num_leaves": 31, "min_child_samples": 40},
         {"learning_rate": 0.05, "num_leaves": 31, "min_child_samples": 40},
@@ -155,7 +149,6 @@ def _train_gru_with_tuning(
     val_seq: SequenceSplit,
     config: ProjectConfig,
 ) -> tuple[GRUForecaster, list[dict[str, Any]]]:
-    """Перебирает компактную сетку гиперпараметров PyTorch GRU по валидационному MAPE."""
     grid: list[dict[str, Any]] = [
         {"hidden_size": 64, "lr": 1e-3, "dropout": 0.2},
         {"hidden_size": 96, "lr": 7e-4, "dropout": 0.25},
@@ -245,7 +238,6 @@ def _assemble_prediction_rows(
 
 
 def run_training(config: ProjectConfig | None = None, use_cache: bool = True) -> dict[str, Any]:
-    """Полный цикл подготовки данных, обучения, оценки и сохранения артефактов."""
     cfg = config or ProjectConfig()
     cfg.artifacts_dir.mkdir(parents=True, exist_ok=True)
     cfg.models_dir.mkdir(parents=True, exist_ok=True)
@@ -461,7 +453,6 @@ def run_training(config: ProjectConfig | None = None, use_cache: bool = True) ->
 
 
 def main() -> None:
-    """Точка входа CLI."""
     run_training()
 
 

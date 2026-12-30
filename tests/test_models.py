@@ -1,5 +1,3 @@
-"""Smoke-тесты обучения, сохранения и загрузки LightGBM и PyTorch GRU."""
-
 from __future__ import annotations
 
 from pathlib import Path

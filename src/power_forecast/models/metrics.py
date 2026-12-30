@@ -1,5 +1,3 @@
-"""Модуль расчёта метрик качества прогноза и доверительных интервалов."""
-
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
@@ -13,7 +11,6 @@ FloatArray = npt.NDArray[np.float64]
 
 
 def compute_mape(y_true: npt.ArrayLike, y_pred: npt.ArrayLike, eps: float = 1e-6) -> float:
-    """Вычисляет среднюю абсолютную процентную ошибку (MAPE, в процентах)."""
     yt = np.asarray(y_true, dtype=np.float64)
     yp = np.asarray(y_pred, dtype=np.float64)
     denom = np.maximum(np.abs(yt), eps)
@@ -21,7 +18,6 @@ def compute_mape(y_true: npt.ArrayLike, y_pred: npt.ArrayLike, eps: float = 1e-6
 
 
 def compute_mae(y_true: npt.ArrayLike, y_pred: npt.ArrayLike) -> float:
-    """Вычисляет среднюю абсолютную ошибку (MAE)."""
     yt = np.asarray(y_true, dtype=np.float64)
     yp = np.asarray(y_pred, dtype=np.float64)
     return float(np.mean(np.abs(yt - yp)))
@@ -29,8 +25,6 @@ def compute_mae(y_true: npt.ArrayLike, y_pred: npt.ArrayLike) -> float:
 
 @dataclass(frozen=True)
 class ForecastMetrics:
-    """Сводка метрик почасового суточного прогноза."""
-
     mape_mean_pct: float
     mae: float
     daily_mape_median_pct: float
@@ -49,7 +43,6 @@ def evaluate_daily_forecasts(
     y_pred_2d: npt.ArrayLike,
     thresholds: ThresholdConfig | None = None,
 ) -> ForecastMetrics:
-    """Оценивает суточные прогнозы формы ``(n_days, horizon)`` по метрикам ТЗ."""
     cfg = thresholds or ThresholdConfig()
     yt = np.asarray(y_true_2d, dtype=np.float64)
     yp = np.asarray(y_pred_2d, dtype=np.float64)
@@ -78,7 +71,6 @@ def fit_residual_quantiles(
     y_val_pred_2d: npt.ArrayLike,
     alpha: float = 0.10,
 ) -> tuple[FloatArray, FloatArray]:
-    """Оценивает эмпирические квантили остатков на валидации для каждого часа горизонта."""
     residuals = np.asarray(y_val_true_2d, dtype=np.float64) - np.asarray(
         y_val_pred_2d, dtype=np.float64
     )
@@ -92,7 +84,6 @@ def apply_prediction_interval(
     q_low: FloatArray,
     q_high: FloatArray,
 ) -> tuple[FloatArray, FloatArray]:
-    """Накладывает калиброванные границы доверительного интервала на прогноз."""
     yp = np.asarray(y_pred_2d, dtype=np.float64)
     lower = yp + q_low[None, :]
     upper = yp + q_high[None, :]

@@ -1,5 +1,3 @@
-"""Тесты генерации признаков и отсутствия утечек из будущего."""
-
 from __future__ import annotations
 
 import numpy as np

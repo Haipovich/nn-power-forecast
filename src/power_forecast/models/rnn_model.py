@@ -1,5 +1,3 @@
-"""Multi-step рекуррентная нейросеть (PyTorch GRU) для прогноза P_in и P_out."""
-
 from __future__ import annotations
 
 import copy
@@ -29,8 +27,6 @@ def _set_seed(seed: int) -> None:
 
 
 class MultiStepGRU(nn.Module):
-    """2-слойная GRU, предсказывающая дельты P_in и P_out на весь горизонт разом."""
-
     def __init__(
         self,
         input_size: int,
@@ -65,8 +61,6 @@ class MultiStepGRU(nn.Module):
 
 @dataclass(frozen=True)
 class GRUTrainInfo:
-    """Метаданные обучения GRU для отчёта."""
-
     params: dict[str, Any]
     device: str
     epochs_ran: int
@@ -78,8 +72,6 @@ class GRUTrainInfo:
 
 
 class GRUForecaster:
-    """Обёртка обучения, early stopping, сохранения и инференса для MultiStepGRU."""
-
     def __init__(
         self,
         input_size: int,
@@ -121,7 +113,6 @@ class GRUForecaster:
         self.train_info: GRUTrainInfo | None = None
 
     def fit(self, train: SequenceSplit, val: SequenceSplit) -> GRUTrainInfo:
-        """Обучает сеть с HuberLoss, AdamW, ReduceLROnPlateau и early stopping."""
         _set_seed(int(self.params["random_seed"]))
         start = time.perf_counter()
 
@@ -203,7 +194,6 @@ class GRUForecaster:
         return info
 
     def predict_2d(self, split: SequenceSplit) -> tuple[FloatArray, FloatArray]:
-        """Возвращает прогнозы (P_in, P_out) формы ``(n_origins, horizon)``."""
         self.model.eval()
         preds_list: list[FloatArray] = []
         batch_size = 512
@@ -217,7 +207,6 @@ class GRUForecaster:
         return abs_preds[:, :, 0], abs_preds[:, :, 1]
 
     def save(self, path: Path) -> None:
-        """Сохраняет веса PyTorch модели и параметры."""
         path.parent.mkdir(parents=True, exist_ok=True)
         torch.save(
             {
@@ -230,7 +219,6 @@ class GRUForecaster:
 
     @classmethod
     def load(cls, path: Path, device: str | None = None) -> GRUForecaster:
-        """Загружает сохранённую модель GRU с диска."""
         payload = torch.load(path, map_location="cpu", weights_only=False)
         params: dict[str, Any] = payload["params"]
         inst = cls(**params, device=device)

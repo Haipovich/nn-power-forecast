@@ -1,5 +1,3 @@
-"""Генерация признаков без утечек из будущего для табличных моделей и RNN."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -15,7 +13,6 @@ FloatArray = npt.NDArray[np.float32]
 
 
 def _calendar_features(index: pd.DatetimeIndex) -> pd.DataFrame:
-    """Циклические календарные признаки для заданных меток времени."""
     hour = index.hour.to_numpy(dtype=np.float32)
     dow = index.day_of_week.to_numpy(dtype=np.float32)
     month = index.month.to_numpy(dtype=np.float32)
@@ -36,11 +33,6 @@ def _calendar_features(index: pd.DatetimeIndex) -> pd.DataFrame:
 
 
 def build_origin_features(df: pd.DataFrame, model_cfg: ModelConfig) -> pd.DataFrame:
-    """Строит признаки на момент старта прогноза t0 с использованием данных <= t0 - 1ч.
-
-    Каждая строка с индексом ``t0`` описывает только прошлую информацию, доступную
-    перед прогнозированием окна ``[t0, t0 + horizon - 1]``.
-    """
     features: dict[str, pd.Series[float]] = {}
 
     for target in ("P_in", "P_out"):
@@ -74,7 +66,6 @@ def _select_origins(
     stride: int,
     midnight_only: bool = False,
 ) -> list[int]:
-    """Возвращает позиционные индексы допустимых моментов старта прогноза."""
     n = len(index)
     selected: list[int] = []
     for pos in range(min_history, n - horizon + 1):
@@ -91,8 +82,6 @@ def _select_origins(
 
 @dataclass
 class TabularSplit:
-    """Готовая табличная выборка для обучения и оценки LightGBM."""
-
     x: pd.DataFrame
     y_pin_delta: FloatArray
     y_pout_delta: FloatArray
@@ -112,7 +101,6 @@ def _build_tabular_for_origins(
     origin_positions: list[int],
     horizon: int,
 ) -> TabularSplit:
-    """Разворачивает окна (t0, h=1..horizon) в плоскую таблицу."""
     n_origins = len(origin_positions)
     h_idx = np.arange(horizon, dtype=np.int32)
     pos_arr = np.asarray(origin_positions, dtype=np.int32)
@@ -160,7 +148,6 @@ def build_tabular_splits(
     split_cfg: SplitConfig,
     model_cfg: ModelConfig,
 ) -> tuple[TabularSplit, TabularSplit, TabularSplit]:
-    """Строит (train, val, test) табличные выборки для LightGBM без утечек."""
     dt_index = pd.DatetimeIndex(df.index)
     origin_feats = build_origin_features(df, model_cfg)
     cal_feats = _calendar_features(dt_index)
@@ -203,8 +190,6 @@ def build_tabular_splits(
 
 @dataclass
 class SequenceSplit:
-    """Готовая тензорная выборка для PyTorch GRU."""
-
     x: FloatArray
     y_delta: FloatArray
     y_true: FloatArray
@@ -220,7 +205,6 @@ def _build_sequence_for_origins(
     seq_len: int,
     horizon: int,
 ) -> SequenceSplit:
-    """Собирает окна (seq_len -> horizon) для рекуррентной сети."""
     n = len(origin_positions)
     n_feats = scaled_feats.shape[1]
     x = np.empty((n, seq_len, n_feats), dtype=np.float32)
@@ -247,7 +231,6 @@ def build_sequence_splits(
     split_cfg: SplitConfig,
     model_cfg: ModelConfig,
 ) -> tuple[SequenceSplit, SequenceSplit, SequenceSplit, StandardScaler]:
-    """Строит (train, val, test, scaler) для GRU. Скейлер обучается строго на train."""
     dt_index = pd.DatetimeIndex(df.index)
     cal_feats = _calendar_features(dt_index)
     full_feats = pd.concat([df, cal_feats], axis=1).astype("float32")

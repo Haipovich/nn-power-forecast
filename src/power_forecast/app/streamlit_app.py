@@ -1,5 +1,3 @@
-"""Одностраничный веб-интерфейс MVP на Streamlit для прогноза P_in и P_out."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -25,7 +23,6 @@ def _cached_load() -> tuple[pd.DataFrame, dict[str, Any]]:
 
 
 def _build_forecast_figure(df: pd.DataFrame, target: str, title: str) -> go.Figure:
-    """Строит интерактивный график прогноза, 90% ДИ, факта и исторического плана."""
     fig = go.Figure()
     x = df["DateTime"]
     low = df[f"{target}_low"]

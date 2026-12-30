@@ -1,5 +1,3 @@
-"""Типизированная конфигурация проекта прогнозирования давления КС."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -21,8 +19,6 @@ KEY_WEATHER_STATIONS: tuple[str, ...] = (
 
 
 class SplitConfig(BaseModel):
-    """Границы строго хронологического разбиения (без утечек из будущего)."""
-
     train_end: str = "2023-10-31 23:00:00"
     val_start: str = "2023-11-01 00:00:00"
     val_end: str = "2023-11-30 23:00:00"
@@ -31,16 +27,12 @@ class SplitConfig(BaseModel):
 
 
 class ThresholdConfig(BaseModel):
-    """Пороги метрик, зафиксированные в ТЗ до запуска экспериментов."""
-
     mape_mean_pct: float = 3.0
     mape_daily_pct: float = 5.0
     daily_pass_rate: float = 0.85
 
 
 class ModelConfig(BaseModel):
-    """Общие гиперпараметры окна, горизонта и обучения моделей."""
-
     horizon: int = Field(default=24, ge=1)
     seq_len: int = Field(default=72, ge=24)
     lags: tuple[int, ...] = (1, 2, 4, 6, 12, 24, 48, 72, 168)
@@ -56,8 +48,6 @@ class ModelConfig(BaseModel):
 
 
 class ProjectConfig(BaseModel):
-    """Корневая конфигурация путей и параметров пайплайна."""
-
     project_root: Path = Field(default_factory=lambda: Path(__file__).resolve().parents[2])
     stations: tuple[str, ...] = DEFAULT_STATIONS
     targets: tuple[str, ...] = DEFAULT_TARGETS

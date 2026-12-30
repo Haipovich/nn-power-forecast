@@ -1,5 +1,3 @@
-"""Сервисный слой загрузки артефактов и расчёта срезов для веб-интерфейса."""
-
 from __future__ import annotations
 
 import json
@@ -15,7 +13,6 @@ from power_forecast.models.metrics import compute_mae, compute_mape
 def load_artifacts(
     config: ProjectConfig | None = None,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Загружает предвычисленные тестовые прогнозы и JSON-отчёт метрик."""
     cfg = config or ProjectConfig()
     if not cfg.predictions_path.exists() or not cfg.metrics_report_path.exists():
         raise FileNotFoundError(
@@ -28,7 +25,6 @@ def load_artifacts(
 
 
 def get_available_dates(preds: pd.DataFrame, station: str, model: str) -> list[str]:
-    """Возвращает отсортированный список доступных суток прогноза."""
     sub = preds.loc[(preds["station"] == station) & (preds["model"] == model), "date"]
     return sorted(sub.unique().tolist())
 
@@ -39,7 +35,6 @@ def slice_daily_forecast(
     model: str,
     date_str: str,
 ) -> pd.DataFrame:
-    """Выбирает почасовой прогноз за конкретные сутки и добавляет ошибки."""
     mask = (preds["station"] == station) & (preds["model"] == model) & (preds["date"] == date_str)
     df = preds.loc[mask].sort_values("DateTime").copy()
     for target in ("P_in", "P_out"):
@@ -63,7 +58,6 @@ def compute_slice_summary(
     target: str,
     thresholds: ThresholdConfig | None = None,
 ) -> dict[str, float | bool]:
-    """Считает MAPE, MAE и статус порога для выбранного среза."""
     cfg = thresholds or ThresholdConfig()
     y_true = df[f"{target}_true"].to_numpy(dtype=np.float64)
     y_pred = df[f"{target}_pred"].to_numpy(dtype=np.float64)
@@ -78,7 +72,6 @@ def compute_slice_summary(
 
 
 def build_summary_table(report: dict[str, Any]) -> pd.DataFrame:
-    """Формирует сводную таблицу сравнения моделей по всем станциям (тест)."""
     rows: list[dict[str, Any]] = []
     for station, sdata in report["stations"].items():
         for model_name in ("LightGBM", "PyTorch GRU"):
@@ -130,6 +123,5 @@ def build_summary_table(report: dict[str, Any]) -> pd.DataFrame:
 
 
 def dataframe_to_csv_bytes(df: pd.DataFrame) -> bytes:
-    """Сериализует таблицу в UTF-8 BOM CSV для корректного открытия в Excel."""
     raw_csv: str = df.to_csv(index=False, sep=";")
     return raw_csv.encode("utf-8-sig")
