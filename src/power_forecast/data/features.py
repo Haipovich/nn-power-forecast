@@ -43,7 +43,6 @@ def build_origin_features(df: pd.DataFrame, model_cfg: ModelConfig) -> pd.DataFr
     """
     features: dict[str, pd.Series[float]] = {}
 
-    # Лаги, разности и скользящие статистики целевых давлений.
     for target in ("P_in", "P_out"):
         s = df[target].astype("float32")
         for lag in model_cfg.lags:
@@ -58,7 +57,6 @@ def build_origin_features(df: pd.DataFrame, model_cfg: ModelConfig) -> pd.DataFr
             features[f"{target}_roll_min_{win}"] = roll.min()
             features[f"{target}_roll_max_{win}"] = roll.max()
 
-    # Экзогенные признаки — строго сдвиг на 1 час назад (известны до t0).
     exo_cols = [c for c in df.columns if c not in ("P_in", "P_out")]
     for col in exo_cols:
         features[f"exo_{col}_lag1"] = df[col].shift(1).astype("float32")
@@ -119,7 +117,6 @@ def _build_tabular_for_origins(
     h_idx = np.arange(horizon, dtype=np.int32)
     pos_arr = np.asarray(origin_positions, dtype=np.int32)
 
-    # Повторяем каждую строку признаков t0 на все часы горизонта.
     origin_matrix = origin_feats.to_numpy(dtype=np.float32)[pos_arr]
     repeated_origin = np.repeat(origin_matrix, horizon, axis=0)
 
@@ -208,10 +205,10 @@ def build_tabular_splits(
 class SequenceSplit:
     """Готовая тензорная выборка для PyTorch GRU."""
 
-    x: FloatArray  # (N, seq_len, n_features)
-    y_delta: FloatArray  # (N, horizon, 2)
-    y_true: FloatArray  # (N, horizon, 2)
-    last_vals: FloatArray  # (N, 2)
+    x: FloatArray
+    y_delta: FloatArray
+    y_true: FloatArray
+    last_vals: FloatArray
     origins: pd.DatetimeIndex
 
 

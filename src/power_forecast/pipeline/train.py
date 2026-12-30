@@ -277,7 +277,6 @@ def run_training(config: ProjectConfig | None = None, use_cache: bool = True) ->
         y_test_in = test_tab.y_pin_true.reshape(-1, horizon)
         y_test_out = test_tab.y_pout_true.reshape(-1, horizon)
 
-        # Baseline 1: Naive persistence (последнее известное давление до t0).
         naive_test_in = test_tab.last_pin.reshape(-1, horizon)
         naive_test_out = test_tab.last_pout.reshape(-1, horizon)
         naive_val_in = val_tab.last_pin.reshape(-1, horizon)
@@ -287,7 +286,6 @@ def run_training(config: ProjectConfig | None = None, use_cache: bool = True) ->
         )
         naive_metrics_val = _eval_split_pair(y_val_in, y_val_out, naive_val_in, naive_val_out, cfg)
 
-        # Baseline 2: Исторический план P_Plan (если найден Object).
         plan_test = _build_plan_arrays(plans_by_station[station], test_tab.origins, horizon)
         plan_metrics_test = (
             _eval_split_pair(y_test_in, y_test_out, plan_test[0], plan_test[1], cfg)
@@ -295,7 +293,6 @@ def run_training(config: ProjectConfig | None = None, use_cache: bool = True) ->
             else None
         )
 
-        # Модель 1: LightGBM с перебором гиперпараметров.
         lgbm_model, lgbm_tuning = _train_lgbm_with_tuning(
             train_tab, val_tab, horizon, cfg.model.random_seed
         )
@@ -334,7 +331,6 @@ def run_training(config: ProjectConfig | None = None, use_cache: bool = True) ->
             "test": _eval_split_pair(y_test_in, y_test_out, lgbm_test_in, lgbm_test_out, cfg),
         }
 
-        # Модель 2: PyTorch GRU с перебором гиперпараметров.
         gru_model, gru_tuning = _train_gru_with_tuning(train_seq, val_seq, cfg)
         gru_model.save(cfg.models_dir / f"{station}_gru.pt")
         gru_train_in, gru_train_out = gru_model.predict_2d(train_seq)
@@ -383,7 +379,6 @@ def run_training(config: ProjectConfig | None = None, use_cache: bool = True) ->
             ),
         }
 
-        # Выбор лучшей модели по валидационному среднему MAPE (без подглядывания в test!).
         lgbm_val_avg = 0.5 * (
             float(lgbm_metrics["val"]["P_in"]["mape_mean_pct"])
             + float(lgbm_metrics["val"]["P_out"]["mape_mean_pct"])

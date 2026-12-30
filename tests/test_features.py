@@ -20,7 +20,6 @@ def test_build_origin_features_no_future_leakage(
     df_a = synthetic_station_df.copy()
     df_b = synthetic_station_df.copy()
     cutoff = 200
-    # Изменяем будущее строго начиная с cutoff (момента старта прогноза t0).
     df_b.iloc[cutoff:, df_b.columns.get_loc("P_in")] = 999.0
     df_b.iloc[cutoff:, df_b.columns.get_loc("Tnv")] = 999.0
 

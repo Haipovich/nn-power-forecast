@@ -63,14 +63,11 @@ def load_ks_series(raw_dir: Path, station: str) -> pd.DataFrame:
     result = result.reindex(hourly_index)
     result.index.name = "DateTime"
 
-    # Флаги реальных пропусков до заполнения (исключая регулярный 2-часовой шаг).
     for col in ("P_in", "P_out"):
         if col in result.columns:
             result[f"{col}_is_missing"] = result[col].isna().astype("float32")
 
-    # Заполняем короткие разрывы линейной интерполяцией по времени, края — ffill/bfill.
     result = result.interpolate(method="time", limit=6).ffill().bfill()
-    # Удаляем полностью пустые столбцы (например, T_avo на части станций).
     result = result.dropna(axis=1, how="all")
     out: pd.DataFrame = result.astype("float32")
     return out
@@ -115,7 +112,6 @@ def load_grs_features(
             if col not in indexed.columns:
                 continue
             series = _to_float32_series(indexed[col]).reindex(hourly_index)
-            # Исходный шаг 2 часа: ожидаем ~50% значений, отбрасываем ряды с большими дырами.
             observed_ratio = float(series.notna().mean())
             if observed_ratio < 0.5 * (1.0 - max_missing_ratio):
                 continue
@@ -265,7 +261,6 @@ def load_autoplan_pressure(
                 best_mae = mae
                 best_obj = obj
 
-        # Порог разумности совпадения фактических рядов (кгс/см²).
         if best_obj is not None and best_mae < 2.0:
             used_objects.add(best_obj)
             mapping[station] = best_obj

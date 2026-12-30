@@ -24,7 +24,7 @@ def test_compute_mape_and_mae() -> None:
 
 def test_evaluate_daily_forecasts_thresholds() -> None:
     y_true = np.full((10, 4), 50.0)
-    y_pred = np.full((10, 4), 51.0)  # 2% MAPE
+    y_pred = np.full((10, 4), 51.0)
     metrics = evaluate_daily_forecasts(y_true, y_pred, ThresholdConfig())
     assert metrics.mape_mean_pct == pytest.approx(2.0)
     assert metrics.passes_mean_threshold is True

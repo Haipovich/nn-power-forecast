@@ -29,7 +29,7 @@ def test_load_ks_series_resamples_hourly_and_fills_gaps(tmp_path: Path) -> None:
 
     df = load_ks_series(tmp_path, "КС-15")
     assert len(df) == 5
-    assert "T_avo" not in df.columns  # полностью пустой столбец удалён
+    assert "T_avo" not in df.columns
     assert abs(float(df.loc["2023-01-01 01:00:00", "P_in"]) - 41.0) < 1e-4
     assert df["P_in"].isna().sum() == 0
     assert df["P_in_is_missing"].iloc[1] == 1.0
@@ -46,14 +46,13 @@ def test_load_grs_features_uses_only_train_correlation(tmp_path: Path) -> None:
             "P_out": pd.Series(range(len(ks_hourly)), index=ks_hourly, dtype="float32"),
         }
     )
-    # Идеально коррелирующий ряд ГРС
     pd.DataFrame(
         {
             "ObjectID": 1,
             "DateTime": idx.strftime("%Y-%m-%d %H:%M:%S"),
             "P_in": [f"{i},5" for i in range(len(idx))],
             "T_in": [f"{i}" for i in range(len(idx))],
-            "Qh": ["5,0"] * len(idx),  # константный — должен отфильтроваться
+            "Qh": ["5,0"] * len(idx),
         }
     ).to_csv(grs_dir / "1. Test.csv", sep=";", index=False)
 

@@ -43,7 +43,7 @@ def test_inference_slicing_and_csv_export() -> None:
     assert summary["passes_daily"] is True
 
     csv_bytes = dataframe_to_csv_bytes(daily)
-    assert csv_bytes.startswith(b"\xef\xbb\xbf")  # UTF-8 BOM
+    assert csv_bytes.startswith(b"\xef\xbb\xbf")
 
 
 def test_build_summary_table() -> None:
