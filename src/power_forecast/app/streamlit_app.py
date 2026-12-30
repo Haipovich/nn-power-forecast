@@ -183,7 +183,7 @@ def main() -> None:
             label = "Входное давление (P_in)" if tgt == "P_in" else "Выходное давление (P_out)"
             st.plotly_chart(
                 _build_forecast_figure(daily_df, tgt, f"{label} — {station}, {selected_date}"),
-                use_container_width=True,
+                width="stretch",
             )
 
         st.markdown("#### Почасовая таблица значений")
@@ -201,18 +201,27 @@ def main() -> None:
             )
             if f"{tgt}_plan" in daily_df.columns and daily_df[f"{tgt}_plan"].notna().any():
                 display_cols.append(f"{tgt}_plan")
-        st.dataframe(daily_df[display_cols].round(3), use_container_width=True, hide_index=True)
+        daily_view = daily_df[display_cols].copy()
+        daily_num = daily_view.select_dtypes(include="number").columns
+        daily_view[daily_num] = daily_view[daily_num].round(3)
+        st.dataframe(daily_view, width="stretch", hide_index=True)
+
+        daily_export = daily_df[display_cols].copy()
+        daily_export[daily_num] = daily_export[daily_num].round(4)
+        month_export = month_df.copy()
+        month_num = month_export.select_dtypes(include="number").columns
+        month_export[month_num] = month_export[month_num].round(4)
 
         dl1, dl2 = st.columns(2)
         dl1.download_button(
             label="Скачать прогноз за сутки (CSV)",
-            data=dataframe_to_csv_bytes(daily_df[display_cols].round(4)),
+            data=dataframe_to_csv_bytes(daily_export),
             file_name=f"{station}_{model_name}_{selected_date}.csv".replace(" ", "_"),
             mime="text/csv",
         )
         dl2.download_button(
             label="Скачать прогноз за весь тестовый месяц (CSV)",
-            data=dataframe_to_csv_bytes(month_df.round(4)),
+            data=dataframe_to_csv_bytes(month_export),
             file_name=f"{station}_{model_name}_dec2023.csv".replace(" ", "_"),
             mime="text/csv",
         )
@@ -220,7 +229,7 @@ def main() -> None:
     with tab_summary:
         st.subheader("Сводное сравнение моделей на тесте (декабрь 2023)")
         summary_df = build_summary_table(report)
-        st.dataframe(summary_df, use_container_width=True, hide_index=True)
+        st.dataframe(summary_df, width="stretch", hide_index=True)
         st.info(
             f"Целевые пороги ТЗ (зафиксированы до обучения): среднее MAPE ≤ "
             f"{thresholds['mape_mean_pct']:.1f}%, суточное MAPE ≤ "
