@@ -204,7 +204,7 @@ def main() -> None:
         daily_view = daily_df[display_cols].copy()
         daily_num = daily_view.select_dtypes(include="number").columns
         daily_view[daily_num] = daily_view[daily_num].round(3)
-        st.dataframe(daily_view, width="stretch", hide_index=True)
+        st.table(daily_view.style.hide(axis="index").format(precision=3))
 
         daily_export = daily_df[display_cols].copy()
         daily_export[daily_num] = daily_export[daily_num].round(4)
@@ -229,7 +229,7 @@ def main() -> None:
     with tab_summary:
         st.subheader("Сводное сравнение моделей на тесте (декабрь 2023)")
         summary_df = build_summary_table(report)
-        st.dataframe(summary_df, width="stretch", hide_index=True)
+        st.table(summary_df.style.hide(axis="index").format(precision=2))
         st.info(
             f"Целевые пороги ТЗ (зафиксированы до обучения): среднее MAPE ≤ "
             f"{thresholds['mape_mean_pct']:.1f}%, суточное MAPE ≤ "
